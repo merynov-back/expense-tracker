@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+reports/
+.stryker-tmp/
+.env
+.env.*
+!.env.example
+*.pdf
+*.log
+.DS_Store
+.idea/
+.vscode/
