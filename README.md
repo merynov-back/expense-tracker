@@ -2,41 +2,47 @@
 
 Невеликий бекенд для обліку особистих витрат: користувачі, категорії, витрати і звіт за місяць.
 
-Зараз (Завдання 1) готовий каркас: модулі-заглушки, `/health`, `/version`, хуки і перевірки. Бізнес-логіка і БД - у Завданні 2.
+API на Fastify + PostgreSQL. Сценарії і помилки описані в [spec-task2.md](spec-task2.md).
 
 ## Запуск
 
-Потрібен Node 24 (`.nvmrc`).
+Потрібні Node 24 (`.nvmrc`) і Docker.
 
 ```
 npm install          # заодно ставить git-хуки (husky)
+cp .env.example .env
+npm run db:up        # Postgres у Docker на порту 56432
+npm run migrate
+npm run seed         # тестові дані, тільки локально
 npm run dev          # запуск без збірки, з перезапуском
-npm run build        # tsc -> dist/
-npm run start:local  # dist/ + SHA поточного коміта в /version
+npm run demo         # усі сценарії зі spec curl-ом
 npm run check        # lint + build + deps + smoke-тест
 ```
 
 ```
-curl localhost:3000/health   # {"status":"ok"}
+curl localhost:3000/health   # процес живий
+curl localhost:3000/ready    # і БД відповідає
 curl localhost:3000/version  # {"sha":"..."}
+curl "localhost:3000/reports/monthly?month=2026-12" -H "x-user-id: 1"
 ```
+
+Кожна відповідь має заголовок `x-request-id`. За ним в логах знаходиться весь запит разом з SQL.
 
 ## Структура
 
 ```
 src/
   app.ts            збирає Fastify, глобальний обробник помилок
-  server.ts         старт
-  http/             хелпери для роутів
-  shared/           конфіг, помилки
-  modules/
-    users/          index.ts - публічний API модуля
-    categories/
-    expenses/
-tests/smoke.test.ts
+  server.ts         старт: initDb, listen, graceful stop
+  http/             хук контексту запиту
+  shared/           конфіг, помилки, контекст (AsyncLocalStorage), логер
+  db/               пул, транзакції з повтором, міграції, seed
+  modules/<name>/   index.ts, *.routes.ts, *.service.ts, *.repo.ts
+migrations/         SQL-міграції
+scripts/demo.sh
 ```
 
-Межі модулів описані в [spec.md](spec.md) і перевіряються `npm run deps`.
+Межі модулів і шарів описані в [spec.md](spec.md), [spec-task2.md](spec-task2.md) і перевіряються `npm run deps`.
 
 ## Документи
 
@@ -44,3 +50,4 @@ tests/smoke.test.ts
 - [standards/](standards/) - формат spec, шаблон ADR, мій DoD, перелік перевірок
 - [adr/](adr/)
 - Завдання 1: [DEFENSE](docs/task1/DEFENSE.md), [доказ роботи хуків](docs/task1/hook-proof.md)
+- Завдання 2: [DEFENSE](docs/task2/DEFENSE.md), [аудит: N+1, збої](docs/task2/audit.md)
