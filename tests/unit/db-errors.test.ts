@@ -14,6 +14,10 @@ describe("isPgError", () => {
     expect(isPgError({ code: PG.UNIQUE, constraint_name: "a" }, PG.UNIQUE, "a")).toBe(true);
   });
 
+  it("без обмеження в запиті підходить будь-яке обмеження помилки", () => {
+    expect(isPgError({ code: PG.UNIQUE, constraint_name: "any" }, PG.UNIQUE)).toBe(true);
+  });
+
   it("код збігся, обмеження ні", () => {
     expect(isPgError({ code: PG.UNIQUE, constraint_name: "b" }, PG.UNIQUE, "a")).toBe(false);
   });
@@ -74,7 +78,13 @@ describe("mapConstraint", () => {
     expect(() => map(original)).toThrow(original);
   });
 
-  it("null кидається як є", () => {
-    expect(() => map(null)).toThrow();
+  it("null кидається як є, без TypeError", () => {
+    let caught: unknown = "nothing";
+    try {
+      map(null);
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeNull();
   });
 });
