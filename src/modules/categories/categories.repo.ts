@@ -1,36 +1,53 @@
-import { nextId, tables } from "../../db/static-data.ts";
-import { ConflictError } from "../../shared/errors.ts";
+import { query } from "../../db/client.ts";
+import { mapConstraint } from "../../db/errors.ts";
+import { ConflictError, UnauthorizedError } from "../../shared/errors.ts";
 import type { Category } from "./categories.types.ts";
 
 export async function listByUser(userId: number): Promise<Category[]> {
-  return tables.categories
-    .filter((c) => c.userId === userId)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return query(
+    "categories.listByUser",
+    (sql) => sql<Category[]>`
+      select id, user_id, name from categories where user_id = ${userId} order by name`,
+  );
 }
 
 export async function findOne(userId: number, id: number): Promise<Category | null> {
-  return tables.categories.find((c) => c.id === id && c.userId === userId) ?? null;
+  const [category] = await query(
+    "categories.findOne",
+    (sql) => sql<Category[]>`
+      select id, user_id, name from categories where id = ${id} and user_id = ${userId}`,
+  );
+  return category ?? null;
 }
 
 export async function insert(userId: number, name: string): Promise<Category> {
-  if (tables.categories.some((c) => c.userId === userId && c.name === name)) {
-    throw new ConflictError("category with this name already exists");
+  const [category] = await query(
+    "categories.insert",
+    (sql) => sql<Category[]>`
+      insert into categories (user_id, name) values (${userId}, ${name})
+      returning id, user_id, name`,
+  ).catch(
+    mapConstraint({
+      categories_user_name_key: () => new ConflictError("category with this name already exists"),
+      categories_user_id_fkey: () => new UnauthorizedError("unknown user"),
+    }),
+  );
+  if (!category) {
+    throw new Error("insert returned no row");
   }
-  const category = { id: nextId(tables.categories), userId, name };
-  tables.categories.push(category);
   return category;
 }
 
 // false - нема такої категорії у користувача
 export async function remove(userId: number, id: number): Promise<boolean> {
-  const idx = tables.categories.findIndex((c) => c.id === id && c.userId === userId);
-  if (idx === -1) {
-    return false;
-  }
-  // так само поводитиметься FK ON DELETE RESTRICT
-  if (tables.expenses.some((e) => e.categoryId === id)) {
-    throw new ConflictError("category has expenses");
-  }
-  tables.categories.splice(idx, 1);
-  return true;
+  const result = await query(
+    "categories.delete",
+    (sql) => sql`delete from categories where id = ${id} and user_id = ${userId}`,
+  ).catch(
+    mapConstraint({
+      // FK з expenses ON DELETE RESTRICT
+      expenses_category_fkey: () => new ConflictError("category has expenses"),
+    }),
+  );
+  return result.count > 0;
 }
