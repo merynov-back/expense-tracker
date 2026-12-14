@@ -1,6 +1,6 @@
 import type { Expense, NewExpense } from "./expenses.types.ts";
 
-const MAX_UTC_OFFSET_MS = 14 * 3600_000;
+const MAX_UTC_OFFSET_MS =    14*3600_000;
 
 export function monthRange(month: string): [string, string] {
   const [y, m] = month.split("-").map(Number) as [number, number];
