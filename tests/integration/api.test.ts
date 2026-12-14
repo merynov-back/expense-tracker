@@ -133,6 +133,11 @@ describe("API на справжній БД", () => {
     expect([empty.statusCode, broken.statusCode]).toEqual([400, 400]);
   });
 
+  it.each(["0", "-1", "1.5", "abc", ""])("X-User-Id = %j -> 401", async (value) => {
+    const res = await call("GET", "/categories", { headers: { "x-user-id": value } });
+    expect(res.status).toBe(401);
+  });
+
   it("x-request-id повертається у відповіді", async () => {
     const res = await call("GET", "/health", { headers: { "x-request-id": "trace-me-123" } });
     expect(res.headers["x-request-id"]).toBe("trace-me-123");
