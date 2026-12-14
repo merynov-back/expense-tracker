@@ -25,6 +25,11 @@ export function buildApp(config: Config) {
     if (err.validation) {
       return reply.status(400).send({ error: "VALIDATION", message: err.message });
     }
+    // помилки самого Fastify (кривий JSON, порожнє тіло) - це 4xx клієнта, не 500
+    if (err.statusCode && err.statusCode < 500) {
+      logger.warn({ code: err.code }, err.message);
+      return reply.status(err.statusCode).send({ error: "BAD_REQUEST", message: err.message });
+    }
     logger.error({ err }, "unhandled error");
     return reply.status(500).send({ error: "INTERNAL", message: "internal error" });
   });
