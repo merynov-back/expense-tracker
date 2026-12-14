@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.ts";
 import { loadConfig } from "../src/shared/config.ts";
 
-const app = buildApp(loadConfig({ GIT_SHA: "abc1234", LOG_LEVEL: "silent" }));
+const app = buildApp(loadConfig({ GIT_SHA: "abc1234" }));
 
 afterAll(() => app.close());
 
