@@ -4,8 +4,8 @@ const MAX_UTC_OFFSET_MS = 14 * 3600_000;
 
 export function monthRange(month: string): [string, string] {
   const [y, m] = month.split("-").map(Number) as [number, number];
-  const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
-  return [`${month}-01`, next.length];
+  const next = m === 12 ? `${y}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+  return [`${month}-01`, `${next}-01`];
 }
 
 export function isFutureDate(spentAt: string, now: Date = new Date()): boolean {
