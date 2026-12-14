@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-BASE=${BASE:-http://localhost:3000}
+BASE=${BASE:-http://localhost:3100}
 U=${DEMO_USER:-1}
 MONTH=$(date +%Y-%m)
 TODAY=$(date +%Y-%m-%d)

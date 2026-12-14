@@ -7,7 +7,7 @@ export type Config = {
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
-    port: Number(env.PORT ?? 3000),
+    port: Number(env.PORT ?? 3100),
     host: env.HOST ?? "0.0.0.0",
     gitSha: env.GIT_SHA ?? "dev",
     databaseUrl: env.DATABASE_URL ?? "",

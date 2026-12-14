@@ -20,10 +20,10 @@ npm run check        # lint + build + deps + smoke-тест
 ```
 
 ```
-curl localhost:3000/health   # процес живий
-curl localhost:3000/ready    # і БД відповідає
-curl localhost:3000/version  # {"sha":"..."}
-curl "localhost:3000/reports/monthly?month=2026-12" -H "x-user-id: 1"
+curl localhost:3100/health   # процес живий
+curl localhost:3100/ready    # і БД відповідає
+curl localhost:3100/version  # {"sha":"..."}
+curl "localhost:3100/reports/monthly?month=2026-12" -H "x-user-id: 1"
 ```
 
 Кожна відповідь має заголовок `x-request-id`. За ним в логах знаходиться весь запит разом з SQL.
