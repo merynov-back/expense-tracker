@@ -83,7 +83,7 @@ export async function transaction<T>(name: string, fn: () => Promise<T>): Promis
         await new Promise((r) => setTimeout(r, 20 * attempt));
         continue;
       }
-      logger.warn({ tx: name, attempt }, "tx rollback");
+      logger.warn({ tx: name, attempt, code: (err as { code?: string }).code }, "tx rollback");
       if (isUnavailable(err) || isTransient(err)) {
         throw new ServiceUnavailableError();
       }
