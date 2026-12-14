@@ -1,18 +1,63 @@
-import { NotImplementedError } from "../../shared/errors.ts";
-import { assertCategoryOwned, listCategories } from "../categories/index.ts";
-import type { Expense, MonthlyReportRow, NewExpense } from "./expenses.types.ts";
+import { currentUserId } from "../../shared/context.ts";
+import { ConflictError, UnprocessableError } from "../../shared/errors.ts";
+import { getCategory } from "../categories/index.ts";
+import { create, listByMonth, sumByCategory } from "./expenses.repo.ts";
+import type {
+  Expense,
+  ExpenseWithCategory,
+  MonthlyReportRow,
+  NewExpense,
+} from "./expenses.types.ts";
 
-export async function createExpense(userId: number, input: NewExpense): Promise<Expense> {
-  await assertCategoryOwned(userId, input.categoryId);
-  throw new NotImplementedError();
+// "2026-12" -> ["2026-12-01", "2027-01-01"), кінець не включно
+export function monthRange(month: string): [string, string] {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+  return [`${month}-01`, `${next}-01`];
 }
 
-export async function listExpenses(_userId: number, _month: string): Promise<Expense[]> {
-  throw new NotImplementedError();
+function samePayload(e: Expense, input: NewExpense): boolean {
+  return (
+    e.categoryId === input.categoryId &&
+    e.amount === input.amount &&
+    e.spentAt === input.spentAt &&
+    e.note === (input.note ?? null)
+  );
 }
 
-export async function monthlyReport(userId: number, _month: string): Promise<MonthlyReportRow[]> {
-  // назви категорій беремо з модуля categories, суми рахуємо тут
-  await listCategories(userId);
-  throw new NotImplementedError();
+export async function createExpense(
+  input: NewExpense,
+  idempotencyKey: string | null,
+): Promise<{ expense: Expense; created: boolean }> {
+  const today = new Date().toISOString().slice(0, 10);
+  if (input.spentAt > today) {
+    throw new UnprocessableError("spentAt can not be in the future");
+  }
+  const result = await create(currentUserId(), input, idempotencyKey);
+  if (!result.created && !samePayload(result.expense, input)) {
+    throw new ConflictError("idempotency key was used with another body");
+  }
+  return result;
+}
+
+export async function listExpenses(month: string): Promise<ExpenseWithCategory[]> {
+  const [from, to] = monthRange(month);
+  const rows = await listByMonth(currentUserId(), from, to);
+  const result: ExpenseWithCategory[] = [];
+  for (const row of rows) {
+    const category = await getCategory(row.categoryId);
+    result.push({ ...row, categoryName: category.name });
+  }
+  return result;
+}
+
+export async function monthlyReport(month: string): Promise<MonthlyReportRow[]> {
+  const [from, to] = monthRange(month);
+  const sums = await sumByCategory(currentUserId(), from, to);
+  const rows: MonthlyReportRow[] = [];
+  for (const s of sums) {
+    const category = await getCategory(s.categoryId);
+    rows.push({ categoryId: s.categoryId, categoryName: category.name, total: s.total });
+  }
+  return rows.sort((a, b) => b.total - a.total);
 }

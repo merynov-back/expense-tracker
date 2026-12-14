@@ -1,5 +1,4 @@
 import type { FastifyInstance } from "fastify";
-import { getUserId } from "../../http/user-id.ts";
 import { createExpense, listExpenses, monthlyReport } from "./expenses.service.ts";
 import type { NewExpense } from "./expenses.types.ts";
 
@@ -10,16 +9,21 @@ const monthQuery = {
 } as const;
 
 export async function expensesRoutes(app: FastifyInstance) {
-  app.post<{ Body: NewExpense }>(
+  app.post<{ Body: NewExpense; Headers: { "idempotency-key"?: string } }>(
     "/expenses",
     {
       schema: {
+        headers: {
+          type: "object",
+          properties: { "idempotency-key": { type: "string", minLength: 1, maxLength: 100 } },
+        },
         body: {
           type: "object",
           required: ["categoryId", "amount", "spentAt"],
+          additionalProperties: false,
           properties: {
-            categoryId: { type: "integer" },
-            amount: { type: "integer", minimum: 1 },
+            categoryId: { type: "integer", minimum: 1 },
+            amount: { type: "integer", minimum: 1, maximum: 100000000 },
             spentAt: { type: "string", format: "date" },
             note: { type: "string", maxLength: 200 },
           },
@@ -27,20 +31,21 @@ export async function expensesRoutes(app: FastifyInstance) {
       },
     },
     async (req, reply) => {
-      const expense = await createExpense(getUserId(req), req.body);
-      return reply.status(201).send(expense);
+      const key = req.headers["idempotency-key"] ?? null;
+      const { expense, created } = await createExpense(req.body, key);
+      return reply.status(created ? 201 : 200).send(expense);
     },
   );
 
   app.get<{ Querystring: { month: string } }>(
     "/expenses",
     { schema: { querystring: monthQuery } },
-    async (req) => listExpenses(getUserId(req), req.query.month),
+    async (req) => listExpenses(req.query.month),
   );
 
   app.get<{ Querystring: { month: string } }>(
     "/reports/monthly",
     { schema: { querystring: monthQuery } },
-    async (req) => monthlyReport(getUserId(req), req.query.month),
+    async (req) => monthlyReport(req.query.month),
   );
 }

@@ -8,6 +8,8 @@ export type Expense = {
   note: string | null;
 };
 
+export type ExpenseWithCategory = Expense & { categoryName: string };
+
 export type NewExpense = {
   categoryId: number;
   amount: number;
