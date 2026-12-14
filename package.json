@@ -23,7 +23,8 @@
     "coverage": "vitest run --coverage",
     "mutation": "stryker run",
     "migrate:data": "node --env-file-if-exists=.env src/db/migrate.ts data",
-    "migrate:indexes": "node --env-file-if-exists=.env src/db/migrate.ts indexes"
+    "migrate:indexes": "node --env-file-if-exists=.env src/db/migrate.ts indexes",
+    "verify:staging": "bash scripts/verify-staging.sh"
   },
   "repository": {
     "type": "git",
