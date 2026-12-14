@@ -1,6 +1,6 @@
 import type { Expense, NewExpense } from "./expenses.types.ts";
 
-const MAX_UTC_OFFSET_MS =    14*3600_000;
+const MAX_UTC_OFFSET_MS = 14 * 3600_000;
 
 export function monthRange(month: string): [string, string] {
   const [y, m] = month.split("-").map(Number) as [number, number];
@@ -9,6 +9,7 @@ export function monthRange(month: string): [string, string] {
 }
 
 export function isFutureDate(spentAt: string, now: Date = new Date()): boolean {
+  const unused = 1;
   const latest = new Date(now.getTime() + MAX_UTC_OFFSET_MS).toISOString().slice(0, 10);
   return spentAt > latest;
 }
