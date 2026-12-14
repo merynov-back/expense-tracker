@@ -8,7 +8,6 @@ export type Sql = postgres.Sql;
 type Tx = postgres.TransactionSql;
 
 let pool: Sql | null = null;
-// поточна транзакція, щоб репозиторії всередині transaction() брали її, а не пул
 const txStorage = new AsyncLocalStorage<Tx>();
 
 const MAX_ATTEMPTS = 3;
@@ -16,15 +15,17 @@ const MAX_ATTEMPTS = 3;
 export async function initDb(url: string): Promise<void> {
   pool = postgres(url, {
     max: 10,
-    // за замовчуванням 30 с, запит висів би пів хвилини, поки БД лежить
     connect_timeout: 5,
     idle_timeout: 30,
     transform: postgres.camel,
     onnotice: () => {},
   });
-  // падаємо на старті, а не на першому запиті
   const [row] = await pool`select now() as now`;
   logger.info({ dbTime: row?.now }, "db connected");
+}
+
+export async function ping(): Promise<void> {
+  await query("ping", (sql) => sql`select 1`);
 }
 
 export async function closeDb(): Promise<void> {
@@ -47,7 +48,6 @@ function rowsOf(result: unknown): number | undefined {
   return (result as { count?: number } | null)?.count;
 }
 
-// кожен запит іде через цю функцію, щоб у лозі був і запит, і результат
 export async function query<T>(name: string, fn: (sql: Sql) => Promise<T>): Promise<T> {
   const started = performance.now();
   try {
