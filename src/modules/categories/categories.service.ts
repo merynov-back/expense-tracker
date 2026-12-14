@@ -1,5 +1,4 @@
-import { ConflictError, NotImplementedError } from "../../shared/errors.ts";
-import { hasExpensesInCategory } from "../expenses/index.ts";
+import { NotImplementedError } from "../../shared/errors.ts";
 import { assertUserExists } from "../users/index.ts";
 import type { Category } from "./categories.types.ts";
 
@@ -14,10 +13,8 @@ export async function createCategory(userId: number, _name: string): Promise<Cat
 
 export async function deleteCategory(userId: number, categoryId: number): Promise<void> {
   await assertCategoryOwned(userId, categoryId);
-  if (await hasExpensesInCategory(categoryId)) {
-    // по spec: категорію з витратами не видаляємо
-    throw new ConflictError("category has expenses");
-  }
+  // про витрати цей модуль не знає: видалення заборонить FK ON DELETE RESTRICT,
+  // а помилку FK репозиторій перетворить на ConflictError (Завдання 2)
   throw new NotImplementedError();
 }
 

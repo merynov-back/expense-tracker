@@ -16,7 +16,3 @@ export async function monthlyReport(userId: number, _month: string): Promise<Mon
   await listCategories(userId);
   throw new NotImplementedError();
 }
-
-export async function hasExpensesInCategory(_categoryId: number): Promise<boolean> {
-  throw new NotImplementedError();
-}
