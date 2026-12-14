@@ -29,8 +29,9 @@ export async function createExpense(
   input: NewExpense,
   idempotencyKey: string | null,
 ): Promise<{ expense: Expense; created: boolean }> {
-  const today = new Date().toISOString().slice(0, 10);
-  if (input.spentAt > today) {
+  // сервер рахує дату в UTC, а у клієнта вже може бути завтра (Київ UTC+2, максимум UTC+14)
+  const latest = new Date(Date.now() + 14 * 3600_000).toISOString().slice(0, 10);
+  if (input.spentAt > latest) {
     throw new UnprocessableError("spentAt can not be in the future");
   }
   const result = await create(currentUserId(), input, idempotencyKey);
