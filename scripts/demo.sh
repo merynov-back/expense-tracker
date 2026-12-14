@@ -10,8 +10,8 @@ call() {
   local method=$1 url=$2 body=$3
   shift 3
   echo "> $method $url $body"
-  curl -s -o /dev/stdout -w " [%{http_code}]\n" -X "$method" "$BASE$url" \
-    -H "content-type: application/json" "$@" ${body:+-d "$body"}
+  curl -s -w " [%{http_code}]\n" -X "$method" "$BASE$url" "$@" \
+    ${body:+-H "content-type: application/json" -d "$body"}
 }
 
 call POST /users '{"name":"Demo"}'
