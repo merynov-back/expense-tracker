@@ -22,8 +22,8 @@ export class ConflictError extends AppError {
 }
 
 export class UnauthorizedError extends AppError {
-  constructor() {
-    super(401, "UNAUTHORIZED", "X-User-Id header is required");
+  constructor(message = "X-User-Id header is required") {
+    super(401, "UNAUTHORIZED", message);
   }
 }
 

@@ -36,3 +36,12 @@ export function isUnavailable(err: unknown): boolean {
       code === "57P03")
   );
 }
+
+// перетворює відомі порушення обмежень БД на помилки застосунку, решту кидає далі
+export function mapConstraint(map: Record<string, () => Error>) {
+  return (err: unknown): never => {
+    const name = (err as PgLike | null)?.constraint_name;
+    const make = typeof name === "string" ? map[name] : undefined;
+    throw make ? make() : err;
+  };
+}
