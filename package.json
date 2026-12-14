@@ -9,7 +9,7 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "test": "vitest run",
-    "test:smoke": "vitest run tests/smoke.test.ts",
+    "test:smoke": "vitest run tests/unit/smoke.test.ts",
     "check": "npm run lint && npm run build && npm run deps && npm run test:smoke",
     "prepare": "husky",
     "deps": "depcruise src --config .dependency-cruiser.cjs",
@@ -18,7 +18,10 @@
     "db:down": "docker compose down",
     "migrate": "node --env-file-if-exists=.env src/db/migrate.ts",
     "seed": "node --env-file-if-exists=.env src/db/seed.ts",
-    "demo": "bash scripts/demo.sh"
+    "demo": "bash scripts/demo.sh",
+    "test:unit": "vitest run --project unit",
+    "coverage": "vitest run --coverage",
+    "mutation": "stryker run"
   },
   "repository": {
     "type": "git",
@@ -36,7 +39,10 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "dependency-cruiser": "^18.9.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",

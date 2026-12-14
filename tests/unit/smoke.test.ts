@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { buildApp } from "../src/app.ts";
-import { loadConfig } from "../src/shared/config.ts";
+import { buildApp } from "../../src/app.ts";
+import { loadConfig } from "../../src/shared/config.ts";
 
 const app = buildApp(loadConfig({ GIT_SHA: "abc1234" }));
 

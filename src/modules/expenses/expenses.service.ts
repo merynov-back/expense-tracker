@@ -1,6 +1,7 @@
 import { currentUserId } from "../../shared/context.ts";
 import { ConflictError, UnprocessableError } from "../../shared/errors.ts";
 import { getCategoryNames } from "../categories/index.ts";
+import { isFutureDate, monthRange, samePayload } from "./expense-rules.ts";
 import { create, listByMonth, sumByCategory } from "./expenses.repo.ts";
 import type {
   Expense,
@@ -9,27 +10,11 @@ import type {
   NewExpense,
 } from "./expenses.types.ts";
 
-export function monthRange(month: string): [string, string] {
-  const [y, m] = month.split("-").map(Number) as [number, number];
-  const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
-  return [`${month}-01`, `${next}-01`];
-}
-
-function samePayload(e: Expense, input: NewExpense): boolean {
-  return (
-    e.categoryId === input.categoryId &&
-    e.amount === input.amount &&
-    e.spentAt === input.spentAt &&
-    e.note === (input.note ?? null)
-  );
-}
-
 export async function createExpense(
   input: NewExpense,
   idempotencyKey: string | null,
 ): Promise<{ expense: Expense; created: boolean }> {
-  const latest = new Date(Date.now() + 14 * 3600_000).toISOString().slice(0, 10);
-  if (input.spentAt > latest) {
+  if (isFutureDate(input.spentAt)) {
     throw new UnprocessableError("spentAt can not be in the future");
   }
   const result = await create(currentUserId(), input, idempotencyKey);

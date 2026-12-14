@@ -42,10 +42,11 @@ function db(): Sql {
 }
 
 function rowsOf(result: unknown): number | undefined {
-  if (Array.isArray(result)) {
-    return result.length;
+  const count = (result as { count?: unknown } | null)?.count;
+  if (typeof count === "number") {
+    return count;
   }
-  return (result as { count?: number } | null)?.count;
+  return Array.isArray(result) ? result.length : undefined;
 }
 
 export async function query<T>(name: string, fn: (sql: Sql) => Promise<T>): Promise<T> {
