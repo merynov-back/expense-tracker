@@ -1,3 +1,4 @@
+name: expense-tracker
 services:
   db:
     image: postgres:17-alpine
