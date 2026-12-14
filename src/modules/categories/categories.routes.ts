@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { getUserId } from "../../shared/http.ts";
+import { getUserId } from "../../http/user-id.ts";
 import { createCategory, deleteCategory, listCategories } from "./categories.service.ts";
 
 export async function categoriesRoutes(app: FastifyInstance) {

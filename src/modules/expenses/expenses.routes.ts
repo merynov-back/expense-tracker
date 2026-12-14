@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { getUserId } from "../../shared/http.ts";
+import { getUserId } from "../../http/user-id.ts";
 import { createExpense, listExpenses, monthlyReport } from "./expenses.service.ts";
 import type { NewExpense } from "./expenses.types.ts";
 

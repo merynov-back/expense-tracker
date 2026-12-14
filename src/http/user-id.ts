@@ -1,5 +1,5 @@
 import type { FastifyRequest } from "fastify";
-import { UnauthorizedError } from "./errors.ts";
+import { UnauthorizedError } from "../shared/errors.ts";
 
 // справжньої авторизації поки нема, користувач приходить у заголовку
 export function getUserId(req: FastifyRequest): number {

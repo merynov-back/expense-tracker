@@ -42,6 +42,19 @@ module.exports = {
       to: { path: "^src/(modules|app)" },
     },
     {
+      name: "shared-no-fastify",
+      comment: "shared спільний для всіх шарів, тому без HTTP",
+      severity: "error",
+      from: { path: "^src/shared/" },
+      to: { path: "^src/http/|node_modules/fastify" },
+    },
+    {
+      name: "services-know-no-http",
+      severity: "error",
+      from: { path: "\\.service\\.ts$" },
+      to: { path: "^src/http/|node_modules/fastify" },
+    },
+    {
       name: "no-dev-deps-in-src",
       severity: "error",
       from: { path: "^src/" },
