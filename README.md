@@ -19,6 +19,17 @@ npm run demo         # усі сценарії зі spec curl-ом
 npm run check        # lint + build + deps + smoke-тест
 ```
 
+## Тести
+
+```
+npm test             # unit + integration + e2e; сам піднімає Postgres і окрему базу на прогін
+npm run test:unit    # тільки unit, без Docker
+npm run coverage     # покриття, пороги у vitest.config.ts
+npm run mutation     # Stryker, звіт у reports/mutation/index.html
+```
+
+Що і на якому рівні тестується: [spec-task3.md](spec-task3.md).
+
 ```
 curl localhost:3100/health   # процес живий
 curl localhost:3100/ready    # і БД відповідає
@@ -40,6 +51,7 @@ src/
   modules/<name>/   index.ts, *.routes.ts, *.service.ts, *.repo.ts
 migrations/         SQL-міграції
 scripts/demo.sh
+tests/unit, tests/integration, tests/e2e, tests/setup
 ```
 
 Межі модулів і шарів описані в [spec.md](spec.md), [spec-task2.md](spec-task2.md) і перевіряються `npm run deps`.
@@ -51,3 +63,4 @@ scripts/demo.sh
 - [adr/](adr/)
 - Завдання 1: [DEFENSE](docs/task1/DEFENSE.md), [доказ роботи хуків](docs/task1/hook-proof.md)
 - Завдання 2: [DEFENSE](docs/task2/DEFENSE.md), [аудит: N+1, збої](docs/task2/audit.md)
+- Завдання 3: [DEFENSE](docs/task3/DEFENSE.md), [мутаційне тестування](docs/task3/mutation.md)
