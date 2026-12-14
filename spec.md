@@ -11,7 +11,7 @@
 | Модуль | Що робить | Від кого залежить |
 | --- | --- | --- |
 | `users` | створити користувача, отримати за id | ні від кого |
-| `categories` | категорії користувача: список, створити, видалити | `users` |
+| `categories` | категорії користувача: список, створити, видалити | ні від кого (існування користувача перевіряє FK) |
 | `expenses` | витрати: додати, список за місяць, звіт за місяць | `categories` |
 | `shared` | конфіг, класи помилок; без Fastify | ні від кого |
 | `http` | хелпери для роутів (користувач із `X-User-Id`) | `shared` |
@@ -23,7 +23,6 @@ flowchart LR
   app --> categories
   app --> expenses
   expenses --> categories
-  categories --> users
   users --> shared
   categories --> shared
   expenses --> shared
