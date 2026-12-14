@@ -1,4 +1,5 @@
 import Fastify, { type FastifyBaseLogger, type FastifyError, LogController } from "fastify";
+import { query } from "./db/client.ts";
 import { genRequestId, registerRequestContext } from "./http/request-context.ts";
 import { categoriesRoutes } from "./modules/categories/index.ts";
 import { expensesRoutes } from "./modules/expenses/index.ts";
@@ -36,6 +37,11 @@ export function buildApp(config: Config) {
 
   app.get("/health", async () => ({ status: "ok" }));
   app.get("/version", async () => ({ sha: config.gitSha }));
+  // /health - процес живий, /ready - ще й БД відповідає
+  app.get("/ready", async () => {
+    await query("ready", (sql) => sql`select 1`);
+    return { status: "ready" };
+  });
 
   app.register(usersRoutes);
   app.register(categoriesRoutes);
