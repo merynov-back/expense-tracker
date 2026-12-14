@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Невеликий бекенд для обліку витрат",
   "scripts": {
-    "dev": "node --watch src/server.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/server.ts",
     "build": "tsc -p tsconfig.json",
-    "start": "node dist/server.js",
+    "start": "node --env-file-if-exists=.env dist/server.js",
     "lint": "biome check .",
     "format": "biome format --write .",
     "test": "vitest run",
@@ -13,7 +13,12 @@
     "check": "npm run lint && npm run build && npm run deps && npm run test:smoke",
     "prepare": "husky",
     "deps": "depcruise src --config .dependency-cruiser.cjs",
-    "start:local": "GIT_SHA=$(git rev-parse --short HEAD) node dist/server.js"
+    "start:local": "GIT_SHA=$(git rev-parse --short HEAD) node --env-file-if-exists=.env dist/server.js",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "migrate": "node --env-file-if-exists=.env src/db/migrate.ts",
+    "seed": "node --env-file-if-exists=.env src/db/seed.ts",
+    "demo": "bash scripts/demo.sh"
   },
   "repository": {
     "type": "git",
@@ -26,7 +31,8 @@
   "homepage": "https://github.com/merynov-back/expense-tracker#readme",
   "dependencies": {
     "fastify": "^5.12.9",
-    "pino": "^10.4.0"
+    "pino": "^10.4.0",
+    "postgres": "^4.3.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
