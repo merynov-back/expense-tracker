@@ -1,23 +1,23 @@
-import { NotImplementedError } from "../../shared/errors.ts";
-import { assertUserExists } from "../users/index.ts";
+import { currentUserId } from "../../shared/context.ts";
+import { NotFoundError } from "../../shared/errors.ts";
+import { insert, listByUser, namesByIds, remove } from "./categories.repo.ts";
 import type { Category } from "./categories.types.ts";
 
-export async function listCategories(_userId: number): Promise<Category[]> {
-  throw new NotImplementedError();
+export async function listCategories(): Promise<Category[]> {
+  return listByUser(currentUserId());
 }
 
-export async function createCategory(userId: number, _name: string): Promise<Category> {
-  await assertUserExists(userId);
-  throw new NotImplementedError();
+export async function createCategory(name: string): Promise<Category> {
+  return insert(currentUserId(), name.trim());
 }
 
-export async function deleteCategory(userId: number, categoryId: number): Promise<void> {
-  await assertCategoryOwned(userId, categoryId);
-  // про витрати цей модуль не знає: видалення заборонить FK ON DELETE RESTRICT,
-  // а помилку FK репозиторій перетворить на ConflictError (Завдання 2)
-  throw new NotImplementedError();
+export async function deleteCategory(id: number): Promise<void> {
+  const deleted = await remove(currentUserId(), id);
+  if (!deleted) {
+    throw new NotFoundError("category");
+  }
 }
 
-export async function assertCategoryOwned(_userId: number, _categoryId: number): Promise<void> {
-  throw new NotImplementedError();
+export async function getCategoryNames(ids: number[]): Promise<Map<number, string>> {
+  return namesByIds(currentUserId(), [...new Set(ids)]);
 }
