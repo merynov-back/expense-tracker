@@ -1,2 +1,3 @@
 npm run build
+npm run deps
 npm run test:smoke
