@@ -9,19 +9,25 @@ export async function usersRoutes(app: FastifyInstance) {
         body: {
           type: "object",
           required: ["name"],
+          additionalProperties: false,
           properties: { name: { type: "string", minLength: 1, maxLength: 100 } },
         },
       },
     },
-    async (req, reply) => {
-      const user = await createUser(req.body.name);
-      return reply.status(201).send(user);
-    },
+    async (req, reply) => reply.status(201).send(await createUser(req.body.name)),
   );
 
   app.get<{ Params: { id: number } }>(
     "/users/:id",
-    { schema: { params: { type: "object", properties: { id: { type: "integer" } } } } },
+    {
+      schema: {
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "integer", minimum: 1 } },
+        },
+      },
+    },
     async (req) => getUser(req.params.id),
   );
 }
