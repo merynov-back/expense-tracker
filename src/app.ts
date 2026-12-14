@@ -1,4 +1,5 @@
 import Fastify, { type FastifyError } from "fastify";
+import { usersRoutes } from "./modules/users/index.ts";
 import type { Config } from "./shared/config.ts";
 import { AppError } from "./shared/errors.ts";
 
@@ -18,6 +19,8 @@ export function buildApp(config: Config) {
 
   app.get("/health", async () => ({ status: "ok" }));
   app.get("/version", async () => ({ sha: config.gitSha }));
+
+  app.register(usersRoutes);
 
   return app;
 }
