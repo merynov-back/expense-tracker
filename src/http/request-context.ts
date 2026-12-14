@@ -5,7 +5,6 @@ import { logger } from "../shared/logger.ts";
 
 const REQUEST_ID_RE = /^[A-Za-z0-9-]{8,64}$/;
 
-// якщо клієнт прислав свій X-Request-Id - беремо його, щоб склеїти логи з його боку
 export function genRequestId(req: { headers: FastifyRequest["headers"] }): string {
   const fromClient = req.headers["x-request-id"];
   return typeof fromClient === "string" && REQUEST_ID_RE.test(fromClient)

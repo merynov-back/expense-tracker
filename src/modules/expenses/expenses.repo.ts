@@ -27,11 +27,9 @@ export async function sumByCategory(
       where user_id = ${userId} and spent_at >= ${from} and spent_at < ${to}
       group by category_id`,
   );
-  // sum() по integer дає bigint, драйвер віддає його рядком
   return rows.map((r) => ({ categoryId: r.categoryId, total: Number(r.total) }));
 }
 
-// created = false, якщо запис з таким ключем уже був
 export async function create(
   userId: number,
   input: NewExpense,
@@ -55,7 +53,6 @@ export async function create(
     if (inserted) {
       return { expense: inserted, created: true };
     }
-    // сюди потрапляємо тільки коли ключ уже був
     const [existing] = await query(
       "expenses.findByKey",
       (sql) => sql<Expense[]>`

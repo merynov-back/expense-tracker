@@ -4,7 +4,6 @@ import postgres from "postgres";
 import { logger } from "../shared/logger.ts";
 
 const MIGRATIONS_DIR = join(process.cwd(), "migrations");
-// будь-яке число, головне однакове: два процеси не будуть мігрувати одночасно
 const LOCK_ID = 7_310_001;
 
 export async function migrate(url: string): Promise<string[]> {

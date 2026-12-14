@@ -2,7 +2,6 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { UnauthorizedError } from "./errors.ts";
 
 export type RequestContext = {
-  // business-process ID, він же X-Request-Id
   bpId: string;
   userId: number | null;
 };

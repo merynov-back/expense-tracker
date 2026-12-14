@@ -9,7 +9,6 @@ import type {
   NewExpense,
 } from "./expenses.types.ts";
 
-// "2026-12" -> ["2026-12-01", "2027-01-01"), кінець не включно
 export function monthRange(month: string): [string, string] {
   const [y, m] = month.split("-").map(Number) as [number, number];
   const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
@@ -29,7 +28,6 @@ export async function createExpense(
   input: NewExpense,
   idempotencyKey: string | null,
 ): Promise<{ expense: Expense; created: boolean }> {
-  // сервер рахує дату в UTC, а у клієнта вже може бути завтра (Київ UTC+2, максимум UTC+14)
   const latest = new Date(Date.now() + 14 * 3600_000).toISOString().slice(0, 10);
   if (input.spentAt > latest) {
     throw new UnprocessableError("spentAt can not be in the future");

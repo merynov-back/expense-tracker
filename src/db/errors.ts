@@ -1,4 +1,3 @@
-// коди помилок Postgres, які ми розбираємо руками
 export const PG = {
   UNIQUE: "23505",
   FOREIGN_KEY: "23503",
@@ -18,12 +17,10 @@ export function isPgError(err: unknown, code: string, constraint?: string): bool
   );
 }
 
-// помилки, після яких є сенс повторити транзакцію
 export function isTransient(err: unknown): boolean {
   return isPgError(err, PG.SERIALIZATION) || isPgError(err, PG.DEADLOCK);
 }
 
-// БД не відповідає взагалі: нема з'єднання, таймаут, сервер перезапускається
 export function isUnavailable(err: unknown): boolean {
   const code = (err as PgLike | null)?.code;
   return (
@@ -37,7 +34,6 @@ export function isUnavailable(err: unknown): boolean {
   );
 }
 
-// перетворює відомі порушення обмежень БД на помилки застосунку, решту кидає далі
 export function mapConstraint(map: Record<string, () => Error>) {
   return (err: unknown): never => {
     const name = (err as PgLike | null)?.constraint_name;

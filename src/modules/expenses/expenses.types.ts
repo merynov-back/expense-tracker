@@ -2,7 +2,6 @@ export type Expense = {
   id: number;
   userId: number;
   categoryId: number;
-  // копійки, не гривні
   amount: number;
   spentAt: string;
   note: string | null;

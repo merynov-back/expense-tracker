@@ -41,14 +41,12 @@ export async function insert(userId: number, name: string): Promise<Category> {
   return category;
 }
 
-// false - нема такої категорії у користувача
 export async function remove(userId: number, id: number): Promise<boolean> {
   const result = await query(
     "categories.delete",
     (sql) => sql`delete from categories where id = ${id} and user_id = ${userId}`,
   ).catch(
     mapConstraint({
-      // FK з expenses ON DELETE RESTRICT
       expenses_category_fkey: () => new ConflictError("category has expenses"),
     }),
   );

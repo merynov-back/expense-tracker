@@ -1,4 +1,3 @@
-// дані прототипу, тепер тільки для seed. Структура як у таблицях зі spec-task2.md
 export type UserRow = { id: number; name: string };
 export type CategoryRow = { id: number; userId: number; name: string };
 export type ExpenseRow = {

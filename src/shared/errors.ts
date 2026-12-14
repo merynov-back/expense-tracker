@@ -27,7 +27,6 @@ export class UnauthorizedError extends AppError {
   }
 }
 
-// заглушка до Завдання 2, поки немає БД
 export class NotImplementedError extends AppError {
   constructor() {
     super(501, "NOT_IMPLEMENTED", "not implemented yet");

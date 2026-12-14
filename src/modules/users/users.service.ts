@@ -8,7 +8,6 @@ export async function createUser(name: string): Promise<User> {
 }
 
 export async function getUser(id: number): Promise<User> {
-  // чужі профілі не віддаємо
   if (id !== currentUserId()) {
     throw new ForbiddenError();
   }

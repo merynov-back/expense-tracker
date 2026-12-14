@@ -18,7 +18,6 @@ export async function deleteCategory(id: number): Promise<void> {
   }
 }
 
-// одним запитом на всі id, щоб список витрат не робив запит на кожен рядок
 export async function getCategoryNames(ids: number[]): Promise<Map<number, string>> {
   return namesByIds(currentUserId(), [...new Set(ids)]);
 }

@@ -2,7 +2,6 @@ import postgres from "postgres";
 import { logger } from "../shared/logger.ts";
 import { tables } from "./seed-data.ts";
 
-// ті самі дані, що були в прототипі. Тільки для локальної розробки, не для проду
 export async function seed(url: string): Promise<boolean> {
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   try {

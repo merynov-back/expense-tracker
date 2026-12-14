@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# проганяє всі сценарії зі spec-task2.md проти запущеного сервера
-# використання: BASE=http://localhost:3000 bash scripts/demo.sh
 BASE=${BASE:-http://localhost:3000}
 U=${DEMO_USER:-1}
 MONTH=$(date +%Y-%m)
