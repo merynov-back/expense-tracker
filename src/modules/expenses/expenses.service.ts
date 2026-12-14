@@ -1,6 +1,6 @@
 import { currentUserId } from "../../shared/context.ts";
 import { ConflictError, UnprocessableError } from "../../shared/errors.ts";
-import { getCategory } from "../categories/index.ts";
+import { getCategoryNames } from "../categories/index.ts";
 import { create, listByMonth, sumByCategory } from "./expenses.repo.ts";
 import type {
   Expense,
@@ -44,21 +44,15 @@ export async function createExpense(
 export async function listExpenses(month: string): Promise<ExpenseWithCategory[]> {
   const [from, to] = monthRange(month);
   const rows = await listByMonth(currentUserId(), from, to);
-  const result: ExpenseWithCategory[] = [];
-  for (const row of rows) {
-    const category = await getCategory(row.categoryId);
-    result.push({ ...row, categoryName: category.name });
-  }
-  return result;
+  const names = await getCategoryNames(rows.map((r) => r.categoryId));
+  return rows.map((r) => ({ ...r, categoryName: names.get(r.categoryId) ?? "" }));
 }
 
 export async function monthlyReport(month: string): Promise<MonthlyReportRow[]> {
   const [from, to] = monthRange(month);
   const sums = await sumByCategory(currentUserId(), from, to);
-  const rows: MonthlyReportRow[] = [];
-  for (const s of sums) {
-    const category = await getCategory(s.categoryId);
-    rows.push({ categoryId: s.categoryId, categoryName: category.name, total: s.total });
-  }
-  return rows.sort((a, b) => b.total - a.total);
+  const names = await getCategoryNames(sums.map((s) => s.categoryId));
+  return sums
+    .map((s) => ({ ...s, categoryName: names.get(s.categoryId) ?? "" }))
+    .sort((a, b) => b.total - a.total);
 }

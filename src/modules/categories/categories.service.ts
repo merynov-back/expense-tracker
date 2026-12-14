@@ -1,6 +1,6 @@
 import { currentUserId } from "../../shared/context.ts";
 import { NotFoundError } from "../../shared/errors.ts";
-import { findOne, insert, listByUser, remove } from "./categories.repo.ts";
+import { insert, listByUser, namesByIds, remove } from "./categories.repo.ts";
 import type { Category } from "./categories.types.ts";
 
 export async function listCategories(): Promise<Category[]> {
@@ -18,10 +18,7 @@ export async function deleteCategory(id: number): Promise<void> {
   }
 }
 
-export async function getCategory(id: number): Promise<Category> {
-  const category = await findOne(currentUserId(), id);
-  if (!category) {
-    throw new NotFoundError("category");
-  }
-  return category;
+// одним запитом на всі id, щоб список витрат не робив запит на кожен рядок
+export async function getCategoryNames(ids: number[]): Promise<Map<number, string>> {
+  return namesByIds(currentUserId(), [...new Set(ids)]);
 }

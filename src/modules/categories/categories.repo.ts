@@ -11,13 +11,16 @@ export async function listByUser(userId: number): Promise<Category[]> {
   );
 }
 
-export async function findOne(userId: number, id: number): Promise<Category | null> {
-  const [category] = await query(
-    "categories.findOne",
-    (sql) => sql<Category[]>`
-      select id, user_id, name from categories where id = ${id} and user_id = ${userId}`,
+export async function namesByIds(userId: number, ids: number[]): Promise<Map<number, string>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+  const rows = await query(
+    "categories.namesByIds",
+    (sql) => sql<{ id: number; name: string }[]>`
+      select id, name from categories where user_id = ${userId} and id = any(${ids}::int[])`,
   );
-  return category ?? null;
+  return new Map(rows.map((r) => [r.id, r.name]));
 }
 
 export async function insert(userId: number, name: string): Promise<Category> {
