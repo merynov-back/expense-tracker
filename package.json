@@ -12,7 +12,8 @@
     "test:smoke": "vitest run tests/smoke.test.ts",
     "check": "npm run lint && npm run build && npm run deps && npm run test:smoke",
     "prepare": "husky",
-    "deps": "depcruise src --config .dependency-cruiser.cjs"
+    "deps": "depcruise src --config .dependency-cruiser.cjs",
+    "start:local": "GIT_SHA=$(git rev-parse --short HEAD) node dist/server.js"
   },
   "repository": {
     "type": "git",
