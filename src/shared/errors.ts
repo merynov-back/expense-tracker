@@ -33,3 +33,21 @@ export class NotImplementedError extends AppError {
     super(501, "NOT_IMPLEMENTED", "not implemented yet");
   }
 }
+
+export class ForbiddenError extends AppError {
+  constructor() {
+    super(403, "FORBIDDEN", "access denied");
+  }
+}
+
+export class UnprocessableError extends AppError {
+  constructor(message: string) {
+    super(422, "UNPROCESSABLE", message);
+  }
+}
+
+export class ServiceUnavailableError extends AppError {
+  constructor() {
+    super(503, "UNAVAILABLE", "database is unavailable, try later");
+  }
+}
