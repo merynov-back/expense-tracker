@@ -105,11 +105,11 @@ describe("e2e: справжній процес сервера", () => {
       .filter((l) => l.includes("e2e-report-0001"))
       .map((l) => JSON.parse(l) as { bpId: string; msg: string; db?: string });
     const messages = lines.map((l) => l.db ?? l.msg);
-    expect(messages).toEqual([
-      "request start",
+    expect(messages[0]).toBe("request start");
+    expect(messages.at(-1)).toBe("request done");
+    expect(messages.slice(1, -1).sort()).toEqual([
+      "categories.namesByUser",
       "expenses.sumByCategory",
-      "categories.namesByIds",
-      "request done",
     ]);
     expect(lines.every((l) => l.bpId === "e2e-report-0001")).toBe(true);
   });

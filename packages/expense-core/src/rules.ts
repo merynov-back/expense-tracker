@@ -1,4 +1,4 @@
-import type { Expense, NewExpense } from "./expenses.types.ts";
+import type { Expense, NewExpense } from "./types.ts";
 
 const MAX_UTC_OFFSET_MS = 14 * 3600_000;
 

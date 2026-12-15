@@ -51,6 +51,17 @@ curl "localhost:3100/reports/monthly?month=2026-12" -H "x-user-id: 1"
 2. Render: New -> Blueprint -> цей репозиторій; у `DATABASE_URL` вставити рядок з Neon.
 3. Перевірити: `STAGING_URL=https://<сервіс>.onrender.com npm run verify:staging`.
 
+## Навантаження і профіль
+
+```
+npm run seed:big                              # окрема база perf: 2020 користувачів, 840 000 витрат
+npm run load                                  # build, сервер, autocannon по сценаріях spec-task5, 3 повтори
+npm run load -- after                         # те саме з іншою міткою
+SCENARIO="S1 list (active" npm run profile    # один сценарій під --cpu-prof
+```
+
+Результати і логи - у `reports/perf/<мітка>.*` (не в git): таблиця перцентилів, RSS, CPU Node і Postgres, час SQL з логів, топ функцій. Що виміряно і що змінено: [docs/task5](docs/task5/DEFENSE.md).
+
 ## Структура
 
 ```
@@ -61,8 +72,10 @@ src/
   shared/           конфіг, помилки, контекст (AsyncLocalStorage), логер
   db/               пул, транзакції з повтором, міграції, seed
   modules/<name>/   index.ts, *.routes.ts, *.service.ts, *.repo.ts
+packages/
+  expense-core/     правила і сервіс витрат, залежності через порти (ADR-0008)
 migrations/         SQL-міграції
-scripts/demo.sh
+scripts/demo.sh, scripts/perf/
 tests/unit, tests/integration, tests/e2e, tests/setup
 ```
 
@@ -77,3 +90,4 @@ tests/unit, tests/integration, tests/e2e, tests/setup
 - Завдання 2: [DEFENSE](docs/task2/DEFENSE.md), [аудит: N+1, збої](docs/task2/audit.md)
 - Завдання 3: [DEFENSE](docs/task3/DEFENSE.md), [мутаційне тестування](docs/task3/mutation.md)
 - Завдання 4: [DEFENSE](docs/task4/DEFENSE.md), [аудит CI](docs/task4/ci-audit.md)
+- Завдання 5: [DEFENSE](docs/task5/DEFENSE.md), [профіль і EXPLAIN](docs/task5/profile.md), [до / після](docs/task5/results/ab.md)

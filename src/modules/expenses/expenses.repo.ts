@@ -10,7 +10,7 @@ export async function listByMonth(userId: number, from: string, to: string): Pro
       select id, user_id, category_id, amount, spent_at::text as spent_at, note
       from expenses
       where user_id = ${userId} and spent_at >= ${from} and spent_at < ${to}
-      order by spent_at, id`,
+      order by expenses.spent_at, expenses.id`,
   );
 }
 

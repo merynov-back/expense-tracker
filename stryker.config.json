@@ -3,8 +3,8 @@
   "testRunner": "vitest",
   "plugins": ["@stryker-mutator/vitest-runner"],
   "mutate": [
-    "src/modules/expenses/expense-rules.ts",
-    "src/modules/expenses/expenses.service.ts",
+    "packages/expense-core/src/rules.ts",
+    "packages/expense-core/src/service.ts",
     "src/db/errors.ts",
     "src/db/client.ts",
     "src/http/request-context.ts"
