@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isFutureDate, monthRange, samePayload } from "../../src/modules/expenses/expense-rules.ts";
+import { isFutureDate, monthRange, samePayload } from "../src/rules.ts";
 
 describe("monthRange", () => {
   it("звичайний місяць: від 1-го до 1-го наступного", () => {
