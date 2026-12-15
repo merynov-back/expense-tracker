@@ -15,7 +15,7 @@ if [ "$PROFILE" = "1" ]; then
 fi
 
 DATABASE_URL="${PERF_DATABASE_URL:-postgres://app:app@localhost:56432/perf}" \
-PORT="$port" LOG_LEVEL=info \
+PORT="$port" LOG_LEVEL=info GIT_SHA="$(git rev-parse --short HEAD 2> /dev/null || echo dev)" \
 node $flags dist/server.js > "$out/$label.log" 2>&1 &
 pid=$!
 
@@ -23,6 +23,7 @@ for _ in $(seq 1 50); do
   curl -fs "http://localhost:$port/ready" > /dev/null && break
   sleep 0.2
 done
+echo "version: $(curl -fs "http://localhost:$port/version")"
 
 : > "$out/$label.rss"
 ( while kill -0 "$pid" 2> /dev/null; do ps -o rss=,%cpu= -p "$pid" >> "$out/$label.rss"; sleep 1; done ) &

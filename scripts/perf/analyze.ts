@@ -40,7 +40,7 @@ for (const r of byReq.values()) {
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
-out("| Маршрут | запитів | середній час, мс | з них у БД, мс | частка БД |");
+out("| Маршрут | запитів | середній час, мс | сума часу SQL, мс | SQL / запит |");
 out("| --- | --- | --- | --- | --- |");
 for (const [route, s] of [...routes].sort((a, b) => b[1].n - a[1].n)) {
   if (s.n < 10) continue;
