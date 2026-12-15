@@ -8,6 +8,28 @@ const monthQuery = {
   properties: { month: { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" } },
 } as const;
 
+const expenseItem = {
+  type: "object",
+  properties: {
+    id: { type: "integer" },
+    userId: { type: "integer" },
+    categoryId: { type: "integer" },
+    amount: { type: "integer" },
+    spentAt: { type: "string" },
+    note: { type: ["string", "null"] },
+    categoryName: { type: "string" },
+  },
+} as const;
+
+const reportItem = {
+  type: "object",
+  properties: {
+    categoryId: { type: "integer" },
+    categoryName: { type: "string" },
+    total: { type: "integer" },
+  },
+} as const;
+
 export async function expensesRoutes(app: FastifyInstance) {
   app.post<{ Body: NewExpense; Headers: { "idempotency-key"?: string } }>(
     "/expenses",
@@ -39,13 +61,17 @@ export async function expensesRoutes(app: FastifyInstance) {
 
   app.get<{ Querystring: { month: string } }>(
     "/expenses",
-    { schema: { querystring: monthQuery } },
+    {
+      schema: { querystring: monthQuery, response: { 200: { type: "array", items: expenseItem } } },
+    },
     async (req) => listExpenses(req.query.month),
   );
 
   app.get<{ Querystring: { month: string } }>(
     "/reports/monthly",
-    { schema: { querystring: monthQuery } },
+    {
+      schema: { querystring: monthQuery, response: { 200: { type: "array", items: reportItem } } },
+    },
     async (req) => monthlyReport(req.query.month),
   );
 }
