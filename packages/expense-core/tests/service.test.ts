@@ -94,6 +94,7 @@ describe("createExpenseService", () => {
 
     expect(err).toBeInstanceOf(ExpenseRuleError);
     expect((err as ExpenseRuleError).reason).toBe("FUTURE_DATE");
+    expect((err as Error).message).toBe("spentAt can not be in the future");
     expect(calls).toEqual([]);
   });
 
@@ -124,6 +125,7 @@ describe("createExpenseService", () => {
       .create(7, { categoryId: 1, amount: 101, spentAt: "2026-11-02" }, "k1")
       .catch((e: unknown) => e);
     expect((err as ExpenseRuleError).reason).toBe("IDEMPOTENCY_CONFLICT");
+    expect((err as Error).message).toBe("idempotency key was used with another body");
     expect((err as Error).name).toBe("ExpenseRuleError");
   });
 });
