@@ -39,6 +39,18 @@ curl "localhost:3100/reports/monthly?month=2026-12" -H "x-user-id: 1"
 
 Кожна відповідь має заголовок `x-request-id`. За ним в логах знаходиться весь запит разом з SQL.
 
+## CI/CD
+
+- CI: `.github/workflows/ci.yml` на кожен PR і push у `main`: `biome ci`, `tsc`, межі модулів, усі тести, commitlint. `main` захищена: тільки PR і зелений `ci`.
+- CD: Render збирає `Dockerfile` після зеленого CI (`render.yaml`). Контейнер при старті робить `migrate structure`, потім запускає сервер; трафік переключається після 200 на `/ready`.
+- Міграції: `npm run migrate` (структура, на старті), `npm run migrate:data` і `npm run migrate:indexes` - окремо після деплою.
+
+Підключити стейдж (один раз):
+
+1. Neon: створити проєкт, скопіювати connection string (`...?sslmode=require`).
+2. Render: New -> Blueprint -> цей репозиторій; у `DATABASE_URL` вставити рядок з Neon.
+3. Перевірити: `STAGING_URL=https://<сервіс>.onrender.com npm run verify:staging`.
+
 ## Структура
 
 ```
@@ -64,3 +76,4 @@ tests/unit, tests/integration, tests/e2e, tests/setup
 - Завдання 1: [DEFENSE](docs/task1/DEFENSE.md), [доказ роботи хуків](docs/task1/hook-proof.md)
 - Завдання 2: [DEFENSE](docs/task2/DEFENSE.md), [аудит: N+1, збої](docs/task2/audit.md)
 - Завдання 3: [DEFENSE](docs/task3/DEFENSE.md), [мутаційне тестування](docs/task3/mutation.md)
+- Завдання 4: [DEFENSE](docs/task4/DEFENSE.md), [аудит CI](docs/task4/ci-audit.md)
