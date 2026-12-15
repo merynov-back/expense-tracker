@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   insert,
   listByUser,
-  namesByIds,
+  namesByUser,
   remove,
 } from "../../src/modules/categories/categories.repo.ts";
 import { create } from "../../src/modules/expenses/expenses.repo.ts";
@@ -62,14 +62,14 @@ describe("categories.repo", () => {
     await expect(remove(me, c.id)).rejects.toBeInstanceOf(ConflictError);
   });
 
-  it("namesByIds: тільки свої, порожній список без запиту", async () => {
+  it("namesByUser: тільки свої категорії", async () => {
     const me = await newUser();
     const other = await newUser();
     const mine = await insert(me, "Моя");
     const foreign = await insert(other, "Чужа");
 
-    const names = await namesByIds(me, [mine.id, foreign.id]);
+    const names = await namesByUser(me);
     expect([...names]).toEqual([[mine.id, "Моя"]]);
-    expect((await namesByIds(me, [])).size).toBe(0);
+    expect(names.has(foreign.id)).toBe(false);
   });
 });

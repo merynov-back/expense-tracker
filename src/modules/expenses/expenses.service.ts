@@ -26,15 +26,32 @@ export async function createExpense(
 
 export async function listExpenses(month: string): Promise<ExpenseWithCategory[]> {
   const [from, to] = monthRange(month);
-  const rows = await listByMonth(currentUserId(), from, to);
-  const names = await getCategoryNames(rows.map((r) => r.categoryId));
-  return rows.map((r) => ({ ...r, categoryName: names.get(r.categoryId) ?? "" }));
+  const [rows, names] = await Promise.all([
+    listByMonth(currentUserId(), from, to),
+    getCategoryNames(),
+  ]);
+  const out: ExpenseWithCategory[] = new Array(rows.length);
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] as Expense;
+    out[i] = {
+      id: r.id,
+      userId: r.userId,
+      categoryId: r.categoryId,
+      amount: r.amount,
+      spentAt: r.spentAt,
+      note: r.note,
+      categoryName: names.get(r.categoryId) ?? "",
+    };
+  }
+  return out;
 }
 
 export async function monthlyReport(month: string): Promise<MonthlyReportRow[]> {
   const [from, to] = monthRange(month);
-  const sums = await sumByCategory(currentUserId(), from, to);
-  const names = await getCategoryNames(sums.map((s) => s.categoryId));
+  const [sums, names] = await Promise.all([
+    sumByCategory(currentUserId(), from, to),
+    getCategoryNames(),
+  ]);
   return sums
     .map((s) => ({ ...s, categoryName: names.get(s.categoryId) ?? "" }))
     .sort((a, b) => b.total - a.total);
