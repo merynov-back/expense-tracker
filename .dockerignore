@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+reports
+.stryker-tmp
+.git
+.github
+.husky
+.env
+.env.*
+tests
+docs
+adr
+standards
+*.md

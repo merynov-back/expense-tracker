@@ -16,12 +16,15 @@
     "start:local": "GIT_SHA=$(git rev-parse --short HEAD) node --env-file-if-exists=.env dist/server.js",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
-    "migrate": "node --env-file-if-exists=.env src/db/migrate.ts",
+    "migrate": "node --env-file-if-exists=.env src/db/migrate.ts structure",
     "seed": "node --env-file-if-exists=.env src/db/seed.ts",
     "demo": "bash scripts/demo.sh",
     "test:unit": "vitest run --project unit",
     "coverage": "vitest run --coverage",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "migrate:data": "node --env-file-if-exists=.env src/db/migrate.ts data",
+    "migrate:indexes": "node --env-file-if-exists=.env src/db/migrate.ts indexes",
+    "verify:staging": "bash scripts/verify-staging.sh"
   },
   "repository": {
     "type": "git",
@@ -39,6 +42,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^26.6.12",
