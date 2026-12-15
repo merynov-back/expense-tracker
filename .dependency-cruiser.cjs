@@ -70,6 +70,30 @@ module.exports = {
       to: { dependencyTypes: ["npm-dev"] },
     },
     {
+      name: "lib-knows-no-app",
+      severity: "error",
+      from: { path: "^packages/" },
+      to: { path: "^src/" },
+    },
+    {
+      name: "lib-has-no-runtime-deps",
+      severity: "error",
+      from: { path: "^packages/expense-core/src/" },
+      to: { path: "node_modules|^packages/(?!expense-core/src/)" },
+    },
+    {
+      name: "app-uses-lib-entry-only",
+      severity: "error",
+      from: { path: "^src/" },
+      to: { path: "^packages/[^/]+/src/" },
+    },
+    {
+      name: "only-expenses-module-uses-lib",
+      severity: "error",
+      from: { path: "^src/", pathNot: "^src/modules/expenses/" },
+      to: { path: "^packages/|@expense-tracker/" },
+    },
+    {
       name: "no-orphans",
       severity: "warn",
       from: { orphan: true, path: "^src/" },
