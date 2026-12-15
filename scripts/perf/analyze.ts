@@ -56,7 +56,7 @@ for (const [name, q] of [...byQuery].sort((a, b) => b[1].ms - a[1].ms)) {
   out(`| ${name} | ${q.n} | ${round(q.ms / q.n)} | ${Math.round(q.rows / q.n)} |`);
 }
 
-const profDir = `${dir}/prof`;
+const profDir = `${dir}/prof-${label}`;
 const files = await readdir(profDir).catch(() => [] as string[]);
 const prof = files.find((f) => f.endsWith(".cpuprofile"));
 if (prof) {

@@ -10,8 +10,8 @@ npm run build --silent
 
 flags=""
 if [ "$PROFILE" = "1" ]; then
-  rm -rf "$out/prof"
-  flags="--cpu-prof --cpu-prof-dir=$out/prof"
+  rm -rf "$out/prof-$label"
+  flags="--cpu-prof --cpu-prof-dir=$out/prof-$label"
 fi
 
 DATABASE_URL="${PERF_DATABASE_URL:-postgres://app:app@localhost:56432/perf}" \
