@@ -18,6 +18,6 @@ export async function deleteCategory(id: number): Promise<void> {
   }
 }
 
-export async function getCategoryNames(): Promise<Map<number, string>> {
-  return namesByUser(currentUserId());
+export async function categoryNamesOf(userId: number): Promise<Map<number, string>> {
+  return namesByUser(userId);
 }
