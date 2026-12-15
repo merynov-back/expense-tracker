@@ -24,7 +24,10 @@
     "mutation": "stryker run",
     "migrate:data": "node --env-file-if-exists=.env src/db/migrate.ts data",
     "migrate:indexes": "node --env-file-if-exists=.env src/db/migrate.ts indexes",
-    "verify:staging": "bash scripts/verify-staging.sh"
+    "verify:staging": "bash scripts/verify-staging.sh",
+    "seed:big": "node scripts/perf/seed-big.ts",
+    "load": "sh scripts/perf/run.sh load",
+    "profile": "PROFILE=1 LOAD_REPEATS=1 sh scripts/perf/run.sh profile"
   },
   "repository": {
     "type": "git",
@@ -46,8 +49,10 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/autocannon": "^7.12.7",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
+    "autocannon": "^9.0.0",
     "dependency-cruiser": "^18.9.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
